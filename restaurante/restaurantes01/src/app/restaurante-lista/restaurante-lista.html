@@ -1,0 +1,110 @@
+<div class="shell">
+  <section class="hero" aria-labelledby="titulo">
+    <div class="hero-content">
+      <span class="hero-kicker">Gastronomía vasca</span>
+      <h1 id="titulo">Euskadi,<br> a tu mesa<span>.</span></h1>
+      <p>Encuentra un lugar donde disfrutar de la gastronomía vasca. Desde los asadores de siempre hasta las sidrerías y bodegas.</p>
+      <button class="btn btn-amber" type="button" (click)="aleatorio()" [disabled]="cargando() || porTerritorio().length === 0">
+        <span class="shuffle-icon" aria-hidden="true">⤨</span> Sorpréndeme
+      </button>
+      <span class="random-note">{{ territorioElegido() || 'Toda Euskadi' }}</span>
+    </div>
+    <div class="hero-photo" aria-hidden="true"></div>
+  </section>
+
+  <section class="directory" aria-labelledby="explorar">
+    <div class="section-title">
+      <div>
+        <h2 id="explorar">Explora los restaurantes</h2>
+        <p>Busca por municipio, territorio o tipo de establecimiento.</p>
+      </div>
+      @if (!cargando() && !error()) {
+        <div class="total-pill"><strong>{{ restaurantes().length }}</strong> establecimientos</div>
+      }
+    </div>
+    <div class="filter-panel">
+      <div class="filter-grid">
+        <div class="filter-field">
+          <label for="busqueda">Buscar municipio</label>
+          <div class="search-wrap"><span aria-hidden="true" class="search-icon"></span>
+            <input id="busqueda" type="search" class="form-control" placeholder="Ej. Bilbao o Getxo" [ngModel]="busqueda()" (ngModelChange)="cambiarBusqueda($event)">
+          </div>
+        </div>
+        <div class="filter-field">
+          <label for="territorio">Territorio</label>
+          <select id="territorio" class="form-select" [ngModel]="territorioElegido()" (ngModelChange)="cambiarTerritorio($event)">
+            <option value="">Toda Euskadi</option>
+            @for (t of territorios(); track t) { <option [value]="t">{{ t }}</option> }
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="municipio">Municipio</label>
+          <select id="municipio" class="form-select" [ngModel]="municipioElegido()" (ngModelChange)="cambiarMunicipio($event)">
+            <option value="">Todos los municipios</option>
+            @for (m of municipios(); track m) { <option [value]="m">{{ m }}</option> }
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="tipo">Tipo</label>
+          <select id="tipo" class="form-select" [ngModel]="tipoElegido()" (ngModelChange)="cambiarTipo($event)">
+            <option value="">Todos los tipos</option>
+            @for (t of tipos(); track t) { <option [value]="t">{{ t }}</option> }
+          </select>
+        </div>
+      </div>
+      <div class="filter-bottom">
+        @if (busqueda() || territorioElegido() || municipioElegido() || tipoElegido() || orden() !== 'original') {
+          <button type="button" class="btn btn-text" (click)="limpiar()">× Limpiar filtros</button>
+        } @else {
+          <span class="filter-hint">Todos los resultados</span>
+        }
+        <div class="sort-field">
+          <label for="orden">Ordenar por</label>
+          <select id="orden" class="form-select" [ngModel]="orden()" (ngModelChange)="cambiarOrden($event)">
+            <option value="original">Orden original</option>
+            <option value="az">Nombre A–Z</option>
+            <option value="za">Nombre Z–A</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    @if (cargando()) {
+      <div class="state-card" role="status"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Cargando restaurantes…</div>
+    } @else if (error()) {
+      <div class="state-card error-state" role="alert"><h3>No se han podido cargar los datos</h3><p>{{ error() }}</p><button class="btn btn-forest" (click)="cargar()">Reintentar</button></div>
+    } @else {
+      <div class="results-bar">
+        <p role="status" aria-live="polite" aria-atomic="true"><strong>{{ filtrados().length }}</strong> restaurantes encontrados</p>
+        <span class="result-range">Mostrando {{ inicioVisible() }}–{{ finVisible() }} de {{ filtrados().length }}</span>
+      </div>
+      @if (filtrados().length === 0) {
+        <div class="state-card"><h3>No hay coincidencias</h3><p>Prueba otro municipio o elimina los filtros.</p><button class="btn btn-forest" (click)="limpiar()">Ver todos</button></div>
+      } @else {
+        <div class="table-panel">
+          <div class="table-responsive">
+            <table class="table align-middle restaurant-table">
+              <caption class="visually-hidden">Resultados de búsqueda de restaurantes</caption>
+              <thead><tr><th scope="col">Restaurante</th><th scope="col">Municipio</th><th scope="col">Territorio</th><th scope="col">Tipo</th><th scope="col"><span class="visually-hidden">Acciones</span></th></tr></thead>
+              <tbody>
+                @for (r of filtrados() | paginate: { itemsPerPage: porPagina, currentPage: pagina() }; track r.id) {
+                  <tr>
+                    <th scope="row" data-label="Restaurante"><div class="restaurant-name"><span class="restaurant-initial" aria-hidden="true">{{ r.documentName.charAt(0).toUpperCase() }}</span><span>{{ r.documentName }}</span></div></th>
+                    <td data-label="Municipio">{{ municipio(r) || '—' }}</td>
+                    <td data-label="Territorio"><span class="territory-chip">{{ territorio(r) || 'Sin territorio' }}</span></td>
+                    <td data-label="Tipo">{{ tipo(r) || '—' }}</td>
+                    <td class="action-cell"><a class="btn btn-detail" [routerLink]="['/detalle', r.id]" [attr.aria-label]="'Detalles de ' + r.documentName">Detalles <span aria-hidden="true">→</span></a></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <div class="pagination-wrap">
+            <span>Página {{ pagina() }} de {{ totalPaginas() }}</span>
+            <pagination-controls (pageChange)="cambiarPagina($event)" (pageBoundsCorrection)="cambiarPagina($event)" previousLabel="Anterior" nextLabel="Siguiente" [maxSize]="5" [responsive]="true" screenReaderPaginationLabel="Paginación" screenReaderPageLabel="Página" screenReaderCurrentLabel="Página actual"></pagination-controls>
+          </div>
+        </div>
+      }
+    }
+  </section>
+</div>

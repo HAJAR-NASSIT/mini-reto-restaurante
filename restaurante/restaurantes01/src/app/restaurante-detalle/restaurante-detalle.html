@@ -1,0 +1,49 @@
+<div class="shell detail-page">
+  <a routerLink="/" class="back-link"><span aria-hidden="true">←</span> Volver a los restaurantes</a>
+  @if (cargando()) {
+    <div class="state-card" role="status"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Cargando restaurante…</div>
+  } @else if (error()) {
+    <div class="state-card error-state" role="alert"><h1>Restaurante no disponible</h1><p>{{ error() }}</p><a class="btn btn-forest" routerLink="/">Explorar restaurantes</a></div>
+  } @else if (restaurante(); as r) {
+    <section class="detail-hero">
+      <div class="detail-title">
+        <span class="detail-kicker">{{ tipo(r) || 'Restauración' }}</span>
+        <h1>{{ r.documentName }}</h1>
+        <p>{{ municipio(r) || 'Municipio sin especificar' }} @if (territorio(r)) { <span aria-hidden="true">·</span> {{ territorio(r) }} }</p>
+      </div>
+      <div class="detail-illustration"><span>Imagen ilustrativa</span></div>
+    </section>
+    <div class="row g-4 detail-grid">
+      <div class="col-lg-7">
+        <section class="info-card">
+          <h2>Sobre el restaurante</h2>
+          <p class="description">{{ r.documentDescription || 'Descripción no disponible.' }}</p>
+          @if (r.michelinStar || r.repsolSun) {
+            <div class="distinction">
+              @if (r.michelinStar) { <span>{{ r.michelinStar }} estrella(s) Michelin</span> }
+              @if (r.repsolSun) { <span>{{ r.repsolSun }} sol(es) Repsol</span> }
+            </div>
+          }
+          <p class="source-note">Información del catálogo de Open Data Euskadi. La descripción puede estar abreviada en el archivo original y los datos pueden haber cambiado.</p>
+        </section>
+      </div>
+      <div class="col-lg-5">
+        <section class="info-card">
+          <h2>Información de contacto</h2>
+          <dl class="contact-list">
+            <div><dt>Municipio</dt><dd>{{ municipio(r) || 'No disponible' }}</dd></div>
+            <div><dt>Territorio</dt><dd>{{ territorio(r) || 'No disponible' }}</dd></div>
+            <div><dt>Dirección</dt><dd>{{ r.address || 'No disponible' }}</dd></div>
+            <div><dt>Teléfono</dt><dd>@if (r.phone) { <a [href]="'tel:' + r.phone">{{ r.phone }}</a> } @else { No disponible }</dd></div>
+          </dl>
+          @if (urlWeb(r) || urlMapa(r)) {
+            <div class="detail-actions">
+              @if (urlWeb(r)) { <a class="btn btn-forest" [href]="urlWeb(r)" target="_blank" rel="noopener noreferrer">Visitar web <span aria-hidden="true">↗︎</span></a> }
+              @if (urlMapa(r)) { <a class="btn btn-outline-forest" [href]="urlMapa(r)" target="_blank" rel="noopener noreferrer">Ver en Google Maps <span aria-hidden="true">↗︎</span></a> }
+            </div>
+          }
+        </section>
+      </div>
+    </div>
+  }
+</div>
