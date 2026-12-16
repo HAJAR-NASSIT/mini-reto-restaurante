@@ -1,11 +1,11 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Restaurante } from './restaurante';
 
 @Injectable({ providedIn: 'root' })
 export class Restaurantes {
-  private http = inject(HttpClient);
+  constructor(private http: HttpClient) {}
   private url = 'http://localhost:3000/locations';
 
   // GET: obtener el array completo desde json-server.

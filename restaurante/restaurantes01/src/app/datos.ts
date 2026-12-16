@@ -24,11 +24,16 @@ export function tipo(r: Restaurante): string {
 }
 
 export function opciones(valores: string[]): string[] {
-  const unicos = new Map<string, string>();
+  const claves = new Set<string>();
+  const unicos: string[] = [];
   for (const valor of valores) {
-    if (valor && !unicos.has(normalizar(valor))) unicos.set(normalizar(valor), valor);
+    const clave = normalizar(valor);
+    if (valor && !claves.has(clave)) {
+      claves.add(clave);
+      unicos.push(valor);
+    }
   }
-  return [...unicos.values()].sort((a, b) => a.localeCompare(b, 'es'));
+  return unicos.sort((a, b) => a.localeCompare(b, 'es'));
 }
 
 export function urlWeb(r: Restaurante): string {

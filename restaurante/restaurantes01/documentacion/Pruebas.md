@@ -2,7 +2,9 @@
 
 Fecha: 15/12/2026. Angular 20.3.36, Node 24.24.0, json-server 1.0.0-beta.15.
 
-## Resultado
+## Resultados históricos (versión del 15/12/2026)
+
+Estos resultados corresponden a la versión anterior a la simplificación del código. Se deben repetir manualmente con `npm run dev` y `npm run build` antes de entregar.
 
 | Comprobación | Resultado |
 |---|---|
@@ -28,6 +30,6 @@ Fecha: 15/12/2026. Angular 20.3.36, Node 24.24.0, json-server 1.0.0-beta.15.
 | Ventanas de 375/768/1024/1440 px | Sin desbordamiento horizontal |
 | Errores JS en recorrido de prueba | Ninguno |
 
-El script `tests/e2e.mjs` permite repetir la comprobación con el build. Se inspeccionaron las capturas visuales de inicio, detalle y móvil. No se comprobó la vigencia de cada enlace externo porque depende de la web real; el test valida las URLs y la apertura en nueva pestaña mediante sus atributos HTML. La visualización de contraste y navegación no sustituye una auditoría WCAG completa.
+Las pruebas automáticas de la versión anterior se han retirado; se mantiene esta tabla como guía de comprobación manual. Se inspeccionaron las capturas visuales de inicio, detalle y móvil. No se comprobó la vigencia de cada enlace externo porque depende de la web real; el test valida las URLs y la apertura en nueva pestaña mediante sus atributos HTML. La visualización de contraste y navegación no sustituye una auditoría WCAG completa.
 
-**Aviso:** los valores 711 y 212 del enunciado difieren del archivo suministrado; el test usa los datos reales, sin alterarlos.
+**Aviso:** los valores 711 y 212 del enunciado difieren del archivo suministrado; la aplicación usa los datos reales, sin alterarlos.

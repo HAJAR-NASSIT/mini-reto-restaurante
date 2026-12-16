@@ -13,20 +13,13 @@ Mini-reto de Desarrollo de Interfaces (2.º DAM) — directorio gastronómico de
 npm ci
 ```
 
-3. Terminal 1 (mantener abierta):
+3. Arrancar Angular y JSON Server con un único comando:
 
 ```bash
-npm run api
+npm run dev
 ```
 
-   Comprobar [http://localhost:3000/locations](http://localhost:3000/locations).
-4. Terminal 2:
-
-```bash
-npm start
-```
-
-   Abrir [http://localhost:4200](http://localhost:4200).
+   Abrir [http://localhost:4200](http://localhost:4200). La API está en [http://localhost:3000/locations](http://localhost:3000/locations). Para detener los dos servidores, pulsar Ctrl+C. También se pueden ejecutar por separado con `npm run api` y `npm start`.
    
    El JSON también se sirve en [http://localhost:4200/restaurantes.json](http://localhost:4200/restaurantes.json), pero **la aplicación consume la API del puerto 3000**.
 
@@ -51,14 +44,7 @@ npm start
 npm run build
 ```
 
-Pruebas automáticas opcionales (con los puertos 3000 y 4200 libres):
-
-```bash
-npx playwright install chromium
-npm test
-```
-
-El test arranca automáticamente json-server y sirve el build. No hace falta mantener `npm start` ni `npm run api` activos para el test. Si ya hay un Chromium local, se puede indicar su ruta mediante `CHROMIUM_PATH`.
+Para las comprobaciones manuales, consultar `documentacion/Pruebas.md`.
 
 **Importante:** no guardar los IDs en localStorage. Son temporales y cambian si se reinicia la API. Si se recarga un detalle después de reiniciar json-server, puede ser necesario volver a la lista para obtener la nueva URL.
 
@@ -78,7 +64,7 @@ restaurantes01/
 │   ├── app.config.ts
 │   └── app.routes.ts
 ├── documentacion/
-├── tests/
+├── scripts/dev.mjs
 ├── package.json
 └── package-lock.json
 ```

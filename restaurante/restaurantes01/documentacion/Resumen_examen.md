@@ -4,7 +4,7 @@
 
 - Interfaz TypeScript: cada propiedad del JSON con su tipo; `phone?: string` si puede faltar.
 - `provideHttpClient()` en app.config.ts.
-- `inject(HttpClient)` en el servicio.
+- `constructor(private http: HttpClient)` en el servicio.
 - `http.get<T>(url)` devuelve Observable<T>, no directamente T.
 
 ```typescript
@@ -56,7 +56,7 @@ const municipios = [...new Set(lista.map(r => r.municipality))];
 municipios.sort((a, b) => a.localeCompare(b, 'es'));
 ```
 
-Este ejemplo corto funciona con nombres ya normalizados; si hay variantes Bilbao/BILBAO, usar Map con clave normalizada como en `datos.ts`.
+Este ejemplo corto funciona con nombres ya normalizados; si hay variantes Bilbao/BILBAO, usar Set con clave normalizada como en `datos.ts`.
 
 ## 4. Formularios y tabla
 
@@ -91,7 +91,7 @@ const id = this.ruta.snapshot.paramMap.get('id') || '';
 this.servicio.uno(id).subscribe(r => this.restaurante.set(r));
 ```
 
-Esta versión sencilla funciona en una entrada de ruta. En el proyecto se usa `paramMap` + `switchMap` para responder también a cambios del parámetro y cancelar la petición anterior.
+El proyecto usa esta lectura del parámetro y añade `catchError` para mostrar errores de la API.
 
 Para un dato vacío: `{{ r.phone || 'No disponible' }}`. Para abrir nueva pestaña: `target="_blank" rel="noopener noreferrer"`. Mostrar el botón web/mapa solo con @if y URL válida.
 
@@ -119,4 +119,4 @@ this.router.navigate(['/detalle', lista[indice].id]);
 
 ## 8. Antes de entregar
 
-npm run build; verificar consola, contador, select, F5 y pestañas nuevas. Comprobar en móvil. Excluir node_modules del ZIP. Recordar que los 712 registros de este fichero no coinciden con los 711 citados en el PDF.
+npm run dev; npm run build; verificar consola, contador, select, F5 y pestañas nuevas. Comprobar en móvil. Excluir node_modules del ZIP. Recordar que los 712 registros de este fichero no coinciden con los 711 citados en el PDF.

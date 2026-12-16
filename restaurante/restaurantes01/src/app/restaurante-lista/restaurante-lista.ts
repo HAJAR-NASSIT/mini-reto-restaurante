@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { NgxPaginationModule } from 'ngx-pagination';
@@ -22,36 +22,35 @@ interface Filtros {
   styleUrl: './restaurante-lista.css'
 })
 export class RestauranteLista implements OnInit {
-  private servicio = inject(Restaurantes);
-  private router = inject(Router);
+  constructor(private servicio: Restaurantes, private router: Router) {}
   private claveFiltros = 'mesa-euskadi-filtros';
-  readonly restaurantes = signal<Restaurante[]>([]);
-  readonly cargando = signal(true);
-  readonly error = signal('');
-  readonly busqueda = signal('');
-  readonly territorioElegido = signal('');
-  readonly municipioElegido = signal('');
-  readonly tipoElegido = signal('');
-  readonly orden = signal('original');
-  readonly pagina = signal(1);
-  readonly porPagina = 10;
+  restaurantes = signal<Restaurante[]>([]);
+  cargando = signal(true);
+  error = signal('');
+  busqueda = signal('');
+  territorioElegido = signal('');
+  municipioElegido = signal('');
+  tipoElegido = signal('');
+  orden = signal('original');
+  pagina = signal(1);
+  porPagina = 10;
 
-  readonly municipio = municipio;
-  readonly territorio = territorio;
-  readonly tipo = tipo;
+  municipio = municipio;
+  territorio = territorio;
+  tipo = tipo;
 
   // Los signals calculados se actualizan automáticamente cuando cambian los filtros.
-  readonly territorios = computed(() => opciones(this.restaurantes().map(territorio)));
-  readonly tipos = computed(() => opciones(this.restaurantes().map(tipo)));
+  territorios = computed(() => opciones(this.restaurantes().map(territorio)));
+  tipos = computed(() => opciones(this.restaurantes().map(tipo)));
 
-  readonly porTerritorio = computed(() => {
+  porTerritorio = computed(() => {
     const seleccionado = this.territorioElegido();
     return this.restaurantes().filter(r => !seleccionado || territorio(r) === seleccionado);
   });
 
-  readonly municipios = computed(() => opciones(this.porTerritorio().map(municipio)));
+  municipios = computed(() => opciones(this.porTerritorio().map(municipio)));
 
-  readonly filtrados = computed(() => {
+  filtrados = computed(() => {
     const texto = normalizar(this.busqueda());
     const elegido = normalizar(this.municipioElegido());
     const categoria = this.tipoElegido();
@@ -66,9 +65,9 @@ export class RestauranteLista implements OnInit {
     return lista;
   });
 
-  readonly totalPaginas = computed(() => Math.max(1, Math.ceil(this.filtrados().length / this.porPagina)));
-  readonly inicioVisible = computed(() => this.filtrados().length ? (this.pagina() - 1) * this.porPagina + 1 : 0);
-  readonly finVisible = computed(() => Math.min(this.pagina() * this.porPagina, this.filtrados().length));
+  totalPaginas = computed(() => Math.max(1, Math.ceil(this.filtrados().length / this.porPagina)));
+  inicioVisible = computed(() => this.filtrados().length ? (this.pagina() - 1) * this.porPagina + 1 : 0);
+  finVisible = computed(() => Math.min(this.pagina() * this.porPagina, this.filtrados().length));
 
   ngOnInit(): void {
     this.recuperarFiltros();
@@ -167,7 +166,7 @@ export class RestauranteLista implements OnInit {
     try {
       const texto = localStorage.getItem(this.claveFiltros);
       if (!texto) return;
-      const f = JSON.parse(texto) as Partial<Filtros>;
+      const f = JSON.parse(texto) as Filtros;
       this.busqueda.set(typeof f.busqueda === 'string' ? f.busqueda : '');
       this.territorioElegido.set(typeof f.territorio === 'string' ? f.territorio : '');
       this.municipioElegido.set(typeof f.municipio === 'string' ? f.municipio : '');

@@ -3,7 +3,7 @@
 **Proyecto:** restaurantes01 — Mesa Euskadi  
 **Módulo:** Desarrollo de Interfaces · 2.º DAM  
 **Alumno/a:** Hajar Nassit  
-**Compañero/a:** ____________________ (completar antes de entregar)
+**Compañero/a:** Hanae El Hasnaoui
 
 ## Objetivo
 
@@ -108,7 +108,7 @@ El servicio `Restaurantes` centraliza las peticiones HTTP. Los dos métodos devu
 ```typescript
 @Injectable({ providedIn: 'root' })
 export class Restaurantes {
-  private http = inject(HttpClient);
+  constructor(private http: HttpClient) {}
   private url = 'http://localhost:3000/locations';
 
   todos(): Observable<Restaurante[]> {
@@ -161,7 +161,7 @@ Se utiliza `municipality` como municipio administrativo. `locality` está vacío
 
 ## Paso 6. Detalle y rutas
 
-La ruta `detalle/:id` utiliza `ActivatedRoute.paramMap`. El detalle consulta la API por el id actual, de modo que funciona al pulsar F5 mientras se mantiene la misma ejecución de JSON Server. Se contempla el error 404 tras reiniciar la API.
+La ruta `detalle/:id` utiliza `ActivatedRoute.snapshot.paramMap`. El detalle consulta la API por el id actual, de modo que funciona al pulsar F5 mientras se mantiene la misma ejecución de JSON Server. Se contempla el error 404 tras reiniciar la API.
 
 ```typescript
 export const routes: Routes = [
@@ -183,15 +183,13 @@ En la plantilla:
 Y en el detalle:
 
 ```typescript
-this.ruta.paramMap.pipe(
-  switchMap(parametros => {
-    const id = parametros.get('id') || '';
-    return this.servicio.uno(id);
-  })
-).subscribe(r => this.restaurante.set(r));
+const id = this.ruta.snapshot.paramMap.get('id');
+if (id) {
+  this.servicio.uno(id).subscribe(r => this.restaurante.set(r));
+}
 ```
 
-El código real incluye manejo de errores, estado de carga y cancelación con `takeUntilDestroyed`. Se presentan nombre, descripción, municipio, dirección y teléfono. Si falta un dato de contacto, se muestra «No disponible». El logo y el enlace de regreso llevan al inicio.
+El código real incluye manejo de errores con `catchError` y estado de carga. Se presentan nombre, descripción, municipio, dirección y teléfono. Si falta un dato de contacto, se muestra «No disponible». El logo y el enlace de regreso llevan al inicio.
 
 ## Paso 7. Paginación
 
@@ -225,26 +223,29 @@ export function territorio(r: Restaurante): string {
 }
 
 export function opciones(valores: string[]): string[] {
-  const unicos = new Map<string, string>();
+  const claves = new Set<string>();
+  const unicos: string[] = [];
   for (const valor of valores) {
-    if (valor && !unicos.has(normalizar(valor))) {
-      unicos.set(normalizar(valor), valor);
+    const clave = normalizar(valor);
+    if (valor && !claves.has(clave)) {
+      claves.add(clave);
+      unicos.push(valor);
     }
   }
-  return [...unicos.values()].sort((a, b) => a.localeCompare(b, 'es'));
+  return unicos.sort((a, b) => a.localeCompare(b, 'es'));
 }
 ```
 
 Primero se genera la lista por territorio y, desde ella, se obtienen los posibles municipios. Al cambiar de territorio, se vacía la selección de municipio.
 
 ```typescript
-readonly porTerritorio = computed(() => {
+porTerritorio = computed(() => {
   const seleccionado = this.territorioElegido();
   return this.restaurantes().filter(
     r => !seleccionado || territorio(r) === seleccionado
   );
 });
-readonly municipios = computed(
+municipios = computed(
   () => opciones(this.porTerritorio().map(municipio))
 );
 
@@ -307,12 +308,11 @@ aleatorio(): void {
 - Estado de carga, error con opción de reintentar y ausencia de resultados.
 - Interfaz adaptable: en móvil, la tabla adopta un formato de fichas sin desbordar la página.
 - Accesibilidad de formularios, navegación por teclado, estados de foco y movimiento reducido.
-- Pruebas automáticas de navegación y filtros con Playwright.
 - Diseño propio Mesa Euskadi, con una fotografía ilustrativa generada por IA.
 
 ## Inicio y comprobación
 
-Consultar el README y el documento de pruebas. Los cambios se organizaron en commits lógicos por bloques de funcionalidad; el historial está disponible en el bundle Git incluido. Son commits de revisión de la implementación, no una prueba de tiempos individuales de trabajo.
+Ejecutar `npm ci` y `npm run dev` para iniciar ambos servidores. Consultar el README y el documento de pruebas. Los cambios se organizaron en commits lógicos por bloques de funcionalidad; el historial está disponible en el bundle Git incluido. Son commits de revisión de la implementación, no una prueba de tiempos individuales de trabajo.
 
 ## Limitaciones
 
