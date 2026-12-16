@@ -43,7 +43,7 @@ npm start
 - [Memoria del reto](documentacion/Memoria.md) — pasos 0–12, respuestas, código y decisiones.
 - [Resumen para el examen](documentacion/Resumen_examen.md) — patrones reutilizables.
 - [Pruebas](documentacion/Pruebas.md) — resultados y diferencias respecto al enunciado.
-- [Sistema de diseño UI UX Pro Max](design-system/mesa-euskadi/MASTER.md) y [adaptación](documentacion/Diseno.md).
+- [Diseño de la interfaz](documentacion/Diseno.md).
 
 ## Compilar y comprobar
 
@@ -78,7 +78,6 @@ restaurantes01/
 │   ├── app.config.ts
 │   └── app.routes.ts
 ├── documentacion/
-├── design-system/
 ├── tests/
 ├── package.json
 └── package-lock.json

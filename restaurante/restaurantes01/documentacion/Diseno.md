@@ -9,7 +9,7 @@ python scripts/search.py "table filter pagination accessibility" --domain ux
 python scripts/search.py "signals routing http list components" --stack angular
 ```
 
-Los resultados generados se conservan en `design-system/mesa-euskadi/`. La categoría validada fue Directory / Listing Site, estilo Flat Design, con búsqueda visible y contraste de colores, y recomendaciones de Angular: Signals, inject() y track por id.
+Los resultados iniciales sirvieron de referencia; la implementación final utiliza CSS convencional y variables CSS en `src/styles.css`. La categoría validada fue Directory / Listing Site, estilo Flat Design, con búsqueda visible y contraste de colores, y recomendaciones de Angular: Signals, inject() y track por id.
 
 ## Adaptación al proyecto
 
